@@ -107,6 +107,10 @@ Every task: [`docs/README.md`](./docs/README.md#running-the-docs).
 - [Security policy](./SECURITY.md) – how to report vulnerabilities privately.
 - [release.md](./release.md) – releasing, and how the docs follow major versions.
 
+## Star this repo
+
+If this saved you time testing against real HTTP dependencies, give it a star on GitHub — it helps other Node.js developers find it.
+
 ----
 
 Maintained by [Hella Labs](https://hellalabs.dev/). [MIT](./LICENSE) licensed.
