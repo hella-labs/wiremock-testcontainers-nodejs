@@ -23,7 +23,8 @@ The repository holds three projects, each with its own dependencies, scripts and
 | `pnpm test:e2e`                | `../test/index.test.ts` against a WireMock container                   | Docker   |
 | `pnpm test:e2e --no-docker`    | The same against a local WireMock JVM – local only, refused in CI   | Java 11+ |
 | `pnpm test`, `pnpm test:coverage` | Both suites; the latter enforces 95 % coverage                   | Docker   |
-| `pnpm check`                   | `build`, `typecheck`, `lint` and `test:coverage` in one go          | Docker   |
+| `pnpm check`                   | The library gate: `build`, `lint`, `typecheck`, `test:unit --coverage` and `test:e2e --no-docker` – local only, refused in CI | Java 11+ |
+| `pnpm check:docker`            | The same, with the E2E suite against a real WireMock container      | Docker   |
 | `pnpm examples:setup`          | Build, `npm link`, and install and link [`../examples`](../examples)   | –        |
 | `pnpm examples:unit`           | `examples:setup`, then typecheck, lint and unit-test `../examples` (100 % coverage per file) | – |
 | `pnpm examples:e2e`            | `examples:setup`, then typecheck, lint and test `../examples` (accepts `--no-docker`) | Docker |
