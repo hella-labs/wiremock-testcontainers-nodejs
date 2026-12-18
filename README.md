@@ -98,91 +98,10 @@ every other call still reaches Anvil.
 npm i -D @hellaweb3/wiremock-testcontainers-nodejs @hellaweb3/foundryanvil-testcontainers-nodejs viem
 ```
 
-A low-priority catch-all proxies to Anvil; a fault for one JSON-RPC method outranks it until the
-next `reset()`:
-
-<!-- snippet: ethereum/anvil-faults.ts#proxy -->
-```typescript
-/** Anvil's network alias, and its JSON-RPC URL as WireMock sees it on the shared network. */
-export const ANVIL_ALIAS = "anvil";
-export const ANVIL_RPC_URL = `http://${ANVIL_ALIAS}:8545`;
-
-/** Low-priority catch-all: every call no fault matches is proxied to the real node. */
-export const PROXY_TO_ANVIL = {
-  priority: 10,
-  request: { method: "ANY" },
-  response: { proxyBaseUrl: ANVIL_RPC_URL },
-} satisfies WiremockStubMapping;
-
-/** A WireMock that proxies to Anvil – join it to Anvil's network before `start()`. */
-export function anvilProxy(): WiremockContainer {
-  return new WiremockContainer().withMapping("proxy-to-anvil", { json: PROXY_TO_ANVIL });
-}
-```
-
-<!-- snippet: ethereum/anvil-faults.ts#inject-fault -->
-```typescript
-/** Matches a single JSON-RPC request by its `method`, e.g. `"eth_blockNumber"`. */
-export const rpcMethod = (method: string): object => ({
-  matchesJsonPath: { expression: "$.method", equalTo: method },
-});
-
-/** Answers every call of one JSON-RPC method with `response` until the next `reset()`. */
-export function injectRpcFault(
-  wiremock: Pick<StartedWiremockContainer, "getMappingUrl">,
-  method: string,
-  response: WiremockStubMapping["response"],
-): Promise<void> {
-  return addStub(wiremock, {
-    priority: 1, // wins over the proxy
-    request: { method: "POST", bodyPatterns: [rpcMethod(method)] },
-    response,
-  });
-}
-```
-
-Both containers on one network, viem pointed at WireMock:
-
-<!-- snippet: ethereum/anvil-faults.e2e.test.ts#setup -->
-```typescript
-let network: StartedNetwork;
-let anvil: StartedAnvilContainer;
-let wiremock: StartedWiremockContainer;
-
-beforeAll(async () => {
-  network = await new Network().start();
-  anvil = await new AnvilContainer().withNetwork(network).withNetworkAliases(ANVIL_ALIAS).start();
-  wiremock = await anvilProxy().withNetwork(network).start();
-  await wiremock.waitUntilReady();
-}, 180_000); // two first-time image pulls
-
-afterEach(async () => {
-  await wiremock.reset(); // drops the faults injected at runtime, keeps the proxy
-});
-
-afterAll(async () => {
-  await wiremock?.stop();
-  await anvil?.stop();
-  await network?.stop();
-});
-
-/** viem pointed at WireMock; retryCount: 0 lets faults reach the code under test. */
-const client = (options: { retryCount?: number; timeout?: number } = {}) =>
-  createPublicClient({ chain: anvil.chain, transport: http(wiremock.getUrl(), { retryCount: 0, ...options }) });
-```
-
-<!-- snippet: ethereum/anvil-faults.e2e.test.ts#dropped-connection -->
-```typescript
-it("drops the connection for one method only", async () => {
-  await injectRpcFault(wiremock, "eth_blockNumber", { fault: "CONNECTION_RESET_BY_PEER" });
-
-  await expect(client().getBlockNumber()).rejects.toThrow(HttpRequestError);
-  expect(await client().getChainId()).toBe(anvil.chainId); // every other method still reaches Anvil
-});
-```
-
-Latency, rate limits, corrupted payloads, JSON-RPC errors and more:
-[chaos testing an Ethereum RPC node](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/chaos-testing-ethereum-rpc).
+A low-priority catch-all stub proxies every call to Anvil, and a fault for one JSON-RPC method
+(a dropped connection, latency, a rate limit, a JSON-RPC error…) outranks it until the next
+`reset()`. The guide walks through the setup with tested examples:
+**[Chaos testing an Ethereum RPC node](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/chaos-testing-ethereum-rpc)**.
 
 ## Running the docs locally
 
