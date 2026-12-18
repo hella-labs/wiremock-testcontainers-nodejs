@@ -15,7 +15,10 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "noImplicitReturns": true
+    "noImplicitReturns": true,
+    "paths": {
+      "testcontainers": ["./node_modules/testcontainers"]
+    }
   },
-  "include": ["e2e", "extensions", "vitest.config.ts"]
+  "include": ["e2e", "ethereum", "extensions", "vitest.config.ts"]
 }

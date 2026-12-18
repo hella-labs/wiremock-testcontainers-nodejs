@@ -20,6 +20,7 @@ unit-tested with 100 % coverage per module, and run end-to-end against WireMock 
 | [`isolation/`](./isolation) | `reset()`, `resetRequests()`, scenarios, runtime stubs | [Test isolation](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/test-isolation) |
 | [`verification/`](./verification) | `countRequests()`, `findRequests()`, request criteria | [Verifying requests](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/verifying-requests) |
 | [`extensions/`](./extensions) | JARs, class names, TypeScript extensions, extension options | [Java extensions](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/extensions/java-extensions), [TypeScript extensions](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/extensions/typescript-extensions), [authoring](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/extensions/authoring-extensions) |
+| [`ethereum/`](./ethereum) | Fault injection in front of a Foundry Anvil node, on a shared Docker network | [Chaos testing an Ethereum RPC node](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/chaos-testing-ethereum-rpc) |
 | [`no-docker/`](./no-docker) | `installNoDockerRuntime()`, `detectCI()`, `isNoDockerRequested()` | [Running without Docker](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/guides/running-without-docker) |
 | [`troubleshooting/`](./troubleshooting) | Every error, triggered | [Troubleshooting](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/reference/troubleshooting) |
 

@@ -38,6 +38,7 @@ const sidebars: SidebarsConfig = {
         "guides/test-isolation",
         "guides/verifying-requests",
         "guides/running-without-docker",
+        "guides/chaos-testing-ethereum-rpc",
       ],
     },
     {

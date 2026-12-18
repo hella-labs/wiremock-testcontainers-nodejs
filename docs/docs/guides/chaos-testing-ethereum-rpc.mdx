@@ -1,0 +1,83 @@
+---
+title: Chaos testing an Ethereum RPC node
+description: Put WireMock in front of a Foundry Anvil node to inject faults and simulate outages on the wire for single JSON-RPC methods.
+---
+
+# Chaos testing an Ethereum RPC node
+
+[`@hellaweb3/foundryanvil-testcontainers-nodejs`](https://www.npmjs.com/package/@hellaweb3/foundryanvil-testcontainers-nodejs)
+runs a [Foundry Anvil](https://getfoundry.sh/anvil/overview) node in Testcontainers and is an
+official [ethereum.org developer tool](https://ethereum.org/developers/tools/foundry-anvil-testcontainers/).
+Put WireMock in front of it on a shared Docker network. WireMock then proxies JSON-RPC traffic to a
+real chain and injects failures on the wire for the methods you pick. Your dapp, indexer or wallet
+code meets a node that drops connections, stalls or rate-limits, while every other call still
+reaches Anvil.
+
+```bash
+npm i -D @hellaweb3/wiremock-testcontainers-nodejs @hellaweb3/foundryanvil-testcontainers-nodejs viem
+```
+
+## Proxy to Anvil {/* #proxy */}
+
+A low-priority catch-all stub forwards every request to Anvil's network alias:
+
+```ts file=ethereum/anvil-faults.ts#proxy
+```
+
+Start both containers on one network and point your client at WireMock. Turn off viem's retries so
+faults reach the code under test, and `reset()` after each test to drop the injected faults:
+
+```ts file=ethereum/anvil-faults.e2e.test.ts#setup
+```
+
+Without a fault, the node behaves as usual:
+
+```ts file=ethereum/anvil-faults.e2e.test.ts#passthrough
+```
+
+## Inject a fault for one method {/* #inject-a-fault */}
+
+Match a request by its JSON-RPC `method` and add a stub that outranks the proxy. It lasts until the
+next `reset()` – see [adding a stub for one test](./test-isolation.mdx#stubs-added-at-runtime):
+
+```ts file=ethereum/anvil-faults.ts#inject-fault
+```
+
+### Drop the connection {/* #dropped-connection */}
+
+```ts file=ethereum/anvil-faults.e2e.test.ts#dropped-connection
+```
+
+### Slow down the node {/* #latency */}
+
+Proxy the call with a delay, so it still returns real chain data:
+
+```ts file=ethereum/anvil-faults.e2e.test.ts#latency
+```
+
+### Rate-limit, and count the retries {/* #rate-limit */}
+
+The [request journal](./verifying-requests.mdx) records every attempt, so you can assert how your
+retry policy behaves:
+
+```ts file=ethereum/anvil-faults.e2e.test.ts#rate-limit
+```
+
+## Faults to choose from {/* #faults */}
+
+| Outage | WireMock `response` |
+|--------|---------------------|
+| Connection reset or dropped | `{ fault: "CONNECTION_RESET_BY_PEER" }`, `{ fault: "EMPTY_RESPONSE" }` |
+| Corrupted or truncated payload | `{ fault: "MALFORMED_RESPONSE_CHUNK" }`, `{ fault: "RANDOM_DATA_THEN_CLOSE" }` |
+| Slow or congested node | `{ proxyBaseUrl, fixedDelayMilliseconds }`, `{ proxyBaseUrl, delayDistribution: { type: "lognormal", median, sigma } }` |
+| Trickling responses | `{ proxyBaseUrl, chunkedDribbleDelay: { numberOfChunks, totalDuration } }` |
+| Provider outage or rate limit | `{ status: 503 }`, `{ status: 429, headers: { "Retry-After": "1" } }` |
+| JSON-RPC error | `{ status: 200, jsonBody: { jsonrpc: "2.0", id: 1, error: { code: -32005, message: "limit exceeded" } } }` |
+
+Faults match a single request. A batched request (a JSON array) needs a different
+`matchesJsonPath`, such as `$[?(@.method == 'eth_call')]`. Docker networks need a container
+runtime: this setup does not work with [running without Docker](./running-without-docker.mdx).
+
+See WireMock's [fault simulation](https://wiremock.org/docs/simulating-faults/) and
+[proxying](https://wiremock.org/docs/proxying/) docs, and the Anvil module's
+[documentation](https://hellalabs.dev/foundryanvil-testcontainers-nodejs/).

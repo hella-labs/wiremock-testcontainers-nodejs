@@ -35,8 +35,9 @@ export default defineConfig({
         test: {
           name: "e2e",
           include: ["**/*.e2e.test.ts"],
-          // The JVM-specific checks only make sense – and only run – without Docker.
-          exclude: [...SHARED, ...(noDocker ? [] : ["no-docker/**"])],
+          // The JVM-specific checks only make sense – and only run – without Docker; the Anvil
+          // suite needs a Docker network, which the local JVM cannot join.
+          exclude: [...SHARED, ...(noDocker ? ["ethereum/**"] : ["no-docker/**"])],
           // #region setup-files
           setupFiles: noDocker ? ["./no-docker/no-docker.setup.ts"] : [],
           // #endregion setup-files
