@@ -4,6 +4,7 @@
 [![Docs](https://github.com/hella-labs/wiremock-testcontainers-nodejs/actions/workflows/docs.yml/badge.svg)](https://hellalabs.dev/wiremock-testcontainers-nodejs/)
 [![npm](https://img.shields.io/npm/v/%40hellaweb3%2Fwiremock-testcontainers-nodejs)](https://www.npmjs.com/package/@hellaweb3/wiremock-testcontainers-nodejs)
 [![downloads](https://img.shields.io/npm/dm/%40hellaweb3%2Fwiremock-testcontainers-nodejs)](https://www.npmjs.com/package/@hellaweb3/wiremock-testcontainers-nodejs)
+[![node](https://img.shields.io/badge/node-22%20%7C%2024%20%7C%2026-339933?logo=nodedotjs&logoColor=white)](https://hellalabs.dev/wiremock-testcontainers-nodejs/docs/getting-started/installation#requirements)
 [![codecov](https://codecov.io/gh/hella-labs/wiremock-testcontainers-nodejs/graph/badge.svg?token=Z8O1KEH03J)](https://codecov.io/gh/hella-labs/wiremock-testcontainers-nodejs)
 
 Run [WireMock](https://wiremock.org/) in [Testcontainers](https://node.testcontainers.org/) with a
@@ -24,7 +25,7 @@ verify calls through WireMock's request journal.
 npm i -D @hellaweb3/wiremock-testcontainers-nodejs
 ```
 
-Node.js >= 22.22 and a [container runtime](https://node.testcontainers.org/supported-container-runtimes/).
+Node.js >= 22.22 – tested on 22, 24 and 26 – and a [container runtime](https://node.testcontainers.org/supported-container-runtimes/).
 ESM and CJS, fully typed, `testcontainers` is the only dependency. pnpm >= 10 may report
 `Ignored build scripts: ssh2, …` – optional native bindings of `testcontainers`, safe to ignore.
 

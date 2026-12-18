@@ -10,10 +10,19 @@ import TabItem from "@theme/TabItem";
 
 ## Requirements
 
-- Node.js ≥ 22.22
+- Node.js ≥ 22.22 – tested on 22, 24 and 26
 - A Docker-compatible [container runtime](https://node.testcontainers.org/supported-container-runtimes/) –
   or Java 11+ to [run without Docker](../guides/running-without-docker.mdx) locally
 - Any test runner – the examples use [Vitest](https://vitest.dev/)
+
+:::note[Supported Node.js versions]
+
+Every change is built and tested – unit and end-to-end, the library and the
+[examples](https://github.com/hella-labs/wiremock-testcontainers-nodejs/tree/main/examples) – on
+Node.js **22**, **24** and **26**, the maintained [LTS lines](https://nodejs.org/en/about/previous-releases).
+Node.js 22 reaches end of life in April 2027.
+
+:::
 
 ## Install
 
