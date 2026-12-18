@@ -122,7 +122,7 @@ label changes users cannot observe `no-docs-needed`.
 
 ## CI
 
-- `main.yml` – build, typecheck, lint, unit tests with coverage and E2E tests on Node 22 and 24,
+- `main.yml` – build, typecheck, lint, unit tests with coverage and E2E tests on Node 22, 24 and 26,
   plus [`../examples`](../examples) through `npm link`: typecheck, lint, unit tests, then E2E, and
   [`../docs`](../docs): typecheck, lint, unit tests, build and site E2E. Never `--no-docker`.
 - `docs.yml` – on changes to `../docs`, `examples/`, `src/`, `README.md` or `package.json` on `main`:

@@ -22,7 +22,7 @@ unit-tested too, at **100 % coverage**.
 
 Mocks of a mock prove little, so every change also runs against a real WireMock container:
 
-- **Library end-to-end tests** start WireMock in Docker on Node.js 22 and 24 and exercise the
+- **Library end-to-end tests** start WireMock in Docker on Node.js 22, 24 and 26 and exercise the
   public API over real HTTP.
 - **The examples project** consumes the _built_ package through `npm link`, exactly as you would.
   Every example is type-checked, linted, unit-tested at **100 % coverage per file**, and run
