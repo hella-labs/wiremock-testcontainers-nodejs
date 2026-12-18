@@ -17,14 +17,14 @@
   "devDependencies": {
     "@examples/payments-stubs": "file:./packages/payments-stubs",
     "@hellaweb3/foundryanvil-testcontainers-nodejs": "^0.7.4",
-    "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^5.1.0",
-    "oxlint": "^1.92.0",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
     "testcontainers": "^12.2.3",
     "typescript": "^7.0.2",
     "viem": "^2.58.14",
     "vitest": "^5.1.0",
-    "wiremock": "^3.13.2"
+    "wiremock": "^3.13.3"
   },
   "engines": {
     "node": ">=22"
