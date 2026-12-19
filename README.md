@@ -96,7 +96,7 @@ code runs against a node that drops connections, stalls, rate-limits or returns 
 every other call still reaches Anvil.
 
 ```bash
-npm i -D @hellaweb3/wiremock-testcontainers-nodejs @hellaweb3/foundryanvil-testcontainers-nodejs viem
+npm i -D @hellaweb3/foundryanvil-testcontainers-nodejs
 ```
 
 A low-priority catch-all stub proxies every call to Anvil, and a fault for one JSON-RPC method

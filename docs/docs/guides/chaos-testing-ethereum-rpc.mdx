@@ -3,6 +3,9 @@ title: Chaos testing an Ethereum RPC node
 description: Put WireMock in front of a Foundry Anvil node to inject faults and simulate outages on the wire for single JSON-RPC methods.
 ---
 
+import Tabs from "@theme/Tabs";
+import TabItem from "@theme/TabItem";
+
 # Chaos testing an Ethereum RPC node
 
 [`@hellaweb3/foundryanvil-testcontainers-nodejs`](https://www.npmjs.com/package/@hellaweb3/foundryanvil-testcontainers-nodejs)
@@ -13,9 +16,29 @@ real chain and injects failures on the wire for the methods you pick. Your dapp,
 code meets a node that drops connections, stalls or rate-limits, while every other call still
 reaches Anvil.
 
-```bash
-npm i -D @hellaweb3/wiremock-testcontainers-nodejs @hellaweb3/foundryanvil-testcontainers-nodejs viem
-```
+<Tabs groupId="package-manager">
+  <TabItem value="npm" label="npm" default>
+
+    ```bash
+    npm install --save-dev @hellaweb3/foundryanvil-testcontainers-nodejs
+    ```
+
+  </TabItem>
+  <TabItem value="pnpm" label="pnpm">
+
+    ```bash
+    pnpm add --save-dev @hellaweb3/foundryanvil-testcontainers-nodejs
+    ```
+
+  </TabItem>
+  <TabItem value="yarn" label="yarn">
+
+    ```bash
+    yarn add --dev @hellaweb3/foundryanvil-testcontainers-nodejs
+    ```
+
+  </TabItem>
+</Tabs>
 
 ## Proxy to Anvil {/* #proxy */}
 
