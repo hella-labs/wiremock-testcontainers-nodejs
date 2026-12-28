@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { MarkdownPageEvent, type MarkdownApplication } from "typedoc-plugin-markdown";
-import { descriptionOf, load, withDescription } from "../../src/lib/typedoc-descriptions.mts";
+import { descriptionOf, INDEX_DESCRIPTION, load, withDescription } from "../../src/lib/typedoc-descriptions.mts";
 
 const summary = (...texts: string[]) => ({ summary: texts.map((text) => ({ text })) });
 
@@ -30,7 +30,7 @@ describe("withDescription()", () => {
 });
 
 describe("load()", () => {
-  it("adds the description to pages whose model has one", () => {
+  it("adds the description to pages whose model has one, and to the index page", () => {
     const on = vi.fn<(event: string, listener: (page: MarkdownPageEvent) => void) => void>();
     load({ renderer: { on } } as unknown as MarkdownApplication);
     expect(on).toHaveBeenCalledWith(MarkdownPageEvent.END, expect.any(Function));
@@ -39,9 +39,11 @@ describe("load()", () => {
     const undocumented = Object.assign(new MarkdownPageEvent({} as never), { contents: "# B" });
     const empty = new MarkdownPageEvent({ comment: summary("Documented.") } as never);
     (empty as { contents?: string }).contents = undefined;
-    for (const page of [documented, undocumented, empty]) listener?.(page as MarkdownPageEvent);
+    const index = Object.assign(new MarkdownPageEvent({} as never), { contents: "# API", url: "index.md" });
+    for (const page of [documented, undocumented, empty, index]) listener?.(page as MarkdownPageEvent);
     expect(documented.contents).toBe('---\ndescription: "Documented."\n---\n\n# A');
     expect(undocumented.contents).toBe("# B");
+    expect(index.contents).toBe(withDescription("# API", INDEX_DESCRIPTION));
     expect(empty.contents).toBeUndefined();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DOCS_URL, libraryVersion, sourceUrl, versionLabel } from "../../src/lib/site.mts";
+import { DOCS_URL, libraryVersion, nodeEngine, sourceUrl, versionLabel } from "../../src/lib/site.mts";
 import { tempDir } from "../helpers.ts";
 
 describe("site", () => {
@@ -15,6 +15,12 @@ describe("site", () => {
   it("reads the library's version", () => {
     expect(libraryVersion()).toMatch(/^\d+\.\d+\.\d+/u);
     expect(libraryVersion(tempDir({ "package.json": '{ "version": "2.3.4" }' }))).toBe("2.3.4");
+  });
+
+  it("reads the library's Node.js engine range", () => {
+    expect(nodeEngine()).toMatch(/^>=\d+/u);
+    expect(nodeEngine(tempDir({ "package.json": '{ "engines": { "node": ">=24" } }' }))).toBe(">=24");
+    expect(nodeEngine(tempDir({ "package.json": "{}" }))).toBeUndefined();
   });
 
   it.each([

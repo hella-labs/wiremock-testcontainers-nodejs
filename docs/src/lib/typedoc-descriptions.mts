@@ -14,6 +14,10 @@ interface Documented {
 
 const MAX_LENGTH = 200;
 
+/** The reference's index page documents the package, which has no JSDoc summary of its own. */
+export const INDEX_DESCRIPTION =
+  "API reference for @hellaweb3/wiremock-testcontainers-nodejs: the WireMock container, its started instance, stub and request types, extensions and no-Docker mode.";
+
 /** The first paragraph of the model's summary – or its first signature's – as one line. */
 export function descriptionOf(model: unknown): string | undefined {
   const documented = (model ?? {}) as Documented;
@@ -32,7 +36,7 @@ export function withDescription(contents: string, description: string): string {
 
 export function load(app: MarkdownApplication): void {
   app.renderer.on(MarkdownPageEvent.END, (page: MarkdownPageEvent) => {
-    const description = descriptionOf(page.model);
+    const description = descriptionOf(page.model) ?? (page.url === "index.md" ? INDEX_DESCRIPTION : undefined);
     if (description !== undefined && page.contents !== undefined) page.contents = withDescription(page.contents, description);
   });
 }

@@ -1,3 +1,4 @@
+import Head from "@docusaurus/Head";
 import Link from "@docusaurus/Link";
 import useDocusaurusContext from "@docusaurus/useDocusaurusContext";
 import CodeBlock from "@theme/CodeBlock";
@@ -8,7 +9,10 @@ import Layout from "@theme/Layout";
 import MDXContent from "@theme/MDXContent";
 import type { ReactNode } from "react";
 import QuickStart from "@site/docs/_partials/quick-start.mdx";
+import { siteGraph } from "../lib/structured-data.ts";
 import styles from "./index.module.css";
+
+const DESCRIPTION = "WireMock in Testcontainers for Node.js: mock HTTP APIs in integration tests with a fluent, fully typed TypeScript API.";
 
 interface Feature {
   readonly title: string;
@@ -90,8 +94,15 @@ function Hero(): ReactNode {
 }
 
 export default function Home(): ReactNode {
+  const { siteConfig } = useDocusaurusContext();
+  const { libraryVersion, nodeEngine } = siteConfig.customFields as { libraryVersion?: string; nodeEngine?: string };
   return (
-    <Layout description="WireMock in Testcontainers for Node.js: mock HTTP APIs in integration tests with a fluent, fully typed TypeScript API.">
+    <Layout description={DESCRIPTION}>
+      <Head>
+        <script type="application/ld+json">
+          {JSON.stringify(siteGraph({ name: siteConfig.title, description: DESCRIPTION, version: libraryVersion, engine: nodeEngine }))}
+        </script>
+      </Head>
       <Hero />
       <main className="container margin-vert--xl">
         <section className={styles.features}>

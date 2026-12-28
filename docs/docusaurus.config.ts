@@ -12,6 +12,7 @@ import {
   DOCS_URL,
   EXAMPLES_DIR,
   libraryVersion,
+  nodeEngine,
   NPM_URL,
   ORGANIZATION,
   PACKAGE_NAME,
@@ -60,6 +61,9 @@ const config: Config = {
 
   i18n: { defaultLocale: "en", locales: ["en"] },
 
+  // Read from the library's package.json at build time, so the landing page's JSON-LD never drifts from npm.
+  customFields: { libraryVersion: libraryVersion(), nodeEngine: nodeEngine() },
+
   presets: [
     [
       "classic",
@@ -90,6 +94,8 @@ const config: Config = {
   ],
 
   themeConfig: {
+    // og:image / twitter:image (1200x630) for every page that sets none of its own.
+    image: "img/social-card.png",
     // Dark by default, like hellalabs.dev; the toggle still switches and remembers the choice.
     colorMode: { defaultMode: "dark", respectPrefersColorScheme: false },
     docs: { sidebar: { hideable: true } },

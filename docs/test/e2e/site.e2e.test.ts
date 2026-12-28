@@ -10,8 +10,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { publicApi } from "../../src/lib/api-surface.mts";
 import { codeBlocks, docPages, filesIn, read } from "../../src/lib/content.mts";
 import { snippetRefOf } from "../../src/lib/remark-example-snippets.mts";
-import { BASE_URL, CONTENT_DIR, DOCS_ROOT, DOCS_URL, EXAMPLES_DIR, libraryVersion, REPO_ROOT, SITE_URL, sourceUrl } from "../../src/lib/site.mts";
+import { BASE_URL, CONTENT_DIR, DOCS_ROOT, DOCS_URL, EXAMPLES_DIR, HOME_URL, libraryVersion, nodeEngine, REPO_ROOT, SITE_URL, sourceUrl } from "../../src/lib/site.mts";
 import { readSnippet } from "../../src/lib/snippets.mts";
+import { runtimeOf } from "../../src/lib/structured-data.ts";
 import { cutVersions, docsVersions } from "../../src/lib/versions.mts";
 import { serve } from "./server.ts";
 
@@ -43,6 +44,21 @@ function routeOf(file: string): string {
   return `${CURRENT}/${file.replace(/\.mdx?$/u, "").replace(/\/index$/u, "")}`;
 }
 
+/** Every JSON-LD block of a built page, parsed. The built HTML is minified: attributes may be unquoted. */
+const jsonLd = (html: string): Record<string, unknown>[] =>
+  [...html.matchAll(/<script[^>]*type="?application\/ld\+json"?[^>]*>([\s\S]*?)<\/script>/gu)].map(([, json]) => JSON.parse(json ?? "") as Record<string, unknown>);
+
+/** The value of a page's `<meta>` or `<link>` attribute, e.g. `headValue(html, "property", "og:image")`. */
+function headValue(html: string, key: string, name: string, valueAttribute = "content"): string | undefined {
+  const tag = new RegExp(`<(?:meta|link)[^>]*\\s${key}="?${name.replaceAll(".", "\\.")}"?[\\s/>][^>]*>`, "u").exec(html)?.[0] ?? "";
+  const match = new RegExp(`\\s${valueAttribute}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "u").exec(tag);
+  return match ? (match[1] ?? match[2] ?? match[3]) : undefined;
+}
+
+/** The site paths (below the base URL) of the sitemap. */
+const sitemapPaths = (): string[] =>
+  [...read(join(BUILD, "sitemap.xml")).matchAll(/<loc>([^<]+)<\/loc>/gu)].map(([, url]) => (url ?? "").slice(`${SITE_URL}${BASE_URL}`.length));
+
 /** The links of a page to the repository on GitHub. */
 const sourceLinks = (html: string): string[] =>
   [...html.matchAll(/href="?(https:\/\/github\.com\/[^\s">]+)/gu)].map(([, url]) => (url ?? "").replaceAll("&amp;", "&"));
@@ -61,11 +77,61 @@ describe("the built site", () => {
   });
 
   it("serves every page of its sitemap", async () => {
-    const sitemap = read(join(BUILD, "sitemap.xml"));
-    const paths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/gu)].map(([, url]) => (url ?? "").slice(`${SITE_URL}${BASE_URL}`.length));
+    const paths = sitemapPaths();
     expect(paths.length).toBeGreaterThan(30);
     const statuses = await Promise.all(paths.map(async (path) => [path, (await page(path)).status] as const));
     expect(statuses.filter(([, status]) => status !== 200)).toEqual([]);
+  });
+});
+
+describe("structured data and link previews", () => {
+  it("describe the software on the landing page, with the library's version and Node.js range", async () => {
+    const { html } = await page("");
+    const [block, ...others] = jsonLd(html);
+    expect(others).toEqual([]);
+    const graph = (block?.["@graph"] ?? []) as Record<string, unknown>[];
+    expect(graph.map((node) => node["@type"])).toEqual(["SoftwareApplication", "SoftwareSourceCode", "WebSite"]);
+    expect(graph[0]).toMatchObject({ softwareVersion: libraryVersion(), operatingSystem: runtimeOf(nodeEngine()), url: HOME_URL });
+    expect(graph[1]).toMatchObject({ version: libraryVersion(), runtimePlatform: runtimeOf(nodeEngine()) });
+  });
+
+  it("give every docs page a TechArticle and a breadcrumb trail from the landing page to its canonical URL", async () => {
+    const paths = sitemapPaths().filter((path) => path.startsWith("docs"));
+    expect(paths.length).toBeGreaterThan(30);
+    const problems = await Promise.all(
+      paths.map(async (path) => {
+        const { html } = await page(path);
+        const blocks = jsonLd(html);
+        const types = blocks.map((block) => block["@type"]).toSorted();
+        if (types.join() !== "BreadcrumbList,TechArticle") return [`${path}: ${types.join()}`];
+        const canonical = headValue(html, "rel", "canonical", "href");
+        const article = blocks.find((block) => block["@type"] === "TechArticle") ?? {};
+        const trail = (blocks.find((block) => block["@type"] === "BreadcrumbList")?.itemListElement ?? []) as { item?: string }[];
+        const found: string[] = [];
+        if (trail.length < 2 || trail[0]?.item !== HOME_URL) found.push(`${path}: trail ${JSON.stringify(trail)}`);
+        if (article.url !== canonical || trail.at(-1)?.item !== canonical) found.push(`${path}: url is not the canonical ${canonical}`);
+        if (trail.some((crumb) => !crumb.item)) found.push(`${path}: crumb without item`);
+        return found;
+      }),
+    );
+    expect(problems.flat()).toEqual([]);
+  });
+
+  it("give every page a social card and a description of its own", async () => {
+    const card = `${HOME_URL}img/social-card.png`;
+    expect(existsSync(join(BUILD, "img", "social-card.png"))).toBe(true);
+    const problems = await Promise.all(
+      sitemapPaths().map(async (path) => {
+        const { html } = await page(path);
+        const description = headValue(html, "name", "description");
+        const found: string[] = [];
+        if (headValue(html, "property", "og:image") !== card) found.push(`${path}: og:image`);
+        // Not a heading Docusaurus fell back to, like the API index's old "Classes".
+        if (!description || description.length < 25) found.push(`${path}: description ${JSON.stringify(description)}`);
+        return found;
+      }),
+    );
+    expect(problems.flat()).toEqual([]);
   });
 });
 
